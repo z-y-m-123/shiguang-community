@@ -4,9 +4,19 @@
 
 拾光让社区成员在一个地方发布寻物信息、回应招领、短期借用或免费赠送物品。失主可以私下核验物品特征，赠送者可以从多位申请人中选定一位，双方都确认后看板才记录一次交接。
 
-**React 19 · TypeScript · Express 5 · SQLite · Vitest · Playwright**
-
 ![拾光首页与线索筛选](docs/home.png)
+
+## 技术栈
+
+以赠送一件物品为例，发布者在网页上选定申请人，服务端核对身份和物品状态，数据库保证只有一份申请能获批。双方各自确认后，看板才将这次交接计入完成量。
+
+| 模块 | 技术选型 | 如何使用 |
+| --- | --- | --- |
+| 前端 | React 19、TypeScript、Vite | [互助页面](src/community.tsx)分别展示发布者和申请人的操作与确认进度。[线索列表](src/ui.tsx)用 AbortController 取消过时的筛选请求。 |
+| 业务接口 | Node.js、Express 5、Zod | [API](server/app.ts)校验发布和申请表单，按用户身份控制谁能查看回应、审核内容或确认交接。 |
+| 登录与会话 | bcryptjs、JWT、HttpOnly Cookie | [登录接口](server/app.ts)用 bcryptjs 核对密码，将有效期为 8 小时的签名令牌写入 Cookie。 |
+| 数据一致性 | SQLite、better-sqlite3 | [事务](server/app.ts)将接受申请与关闭其他申请合并为一次写入。[部分唯一索引](server/db.ts)保证同一件物品最多有一份已批准的申请。 |
+| 自动化测试 | Vitest、Supertest、Playwright、GitHub Actions | [接口测试](tests/workflows.test.ts)验证竞争申请和重复确认，[双窗口测试](e2e/community.spec.ts)模拟两位用户在刷新页面前后完成交接。 |
 
 ## 本地运行
 
